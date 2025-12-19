@@ -1,0 +1,134 @@
+import java.util.*;
+
+class Task {
+    String taskName;
+    String status;
+
+    Task(String taskName) {
+        this.taskName = taskName;
+        this.status = "Pending";
+    }
+
+    void markCompleted() {
+        this.status = "Completed";
+    }
+
+    @Override
+    public String toString() {
+        return "Task: " + taskName + " | Status: " + status;
+    }
+}
+
+class Employee {
+    int empId;
+    String empName;
+    List<Task> tasks;
+
+    Employee(int empId, String empName) {
+        this.empId = empId;
+        this.empName = empName;
+        this.tasks = new ArrayList<>();
+    }
+
+    void addTask(Task task) {
+        tasks.add(task);
+    }
+
+    void displayTasks() {
+        System.out.println("\nEmployee ID: " + empId);
+        System.out.println("Employee Name: " + empName);
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks assigned.");
+        } else {
+            for (Task task : tasks) {
+                System.out.println(task);
+            }
+        }
+    }
+}
+
+public class EmployeeWorkTracker {
+
+    static Map<Integer, Employee> employeeMap = new HashMap<>();
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        int choice;
+
+        do {
+            System.out.println("\n--- Employee Work Assignment Tracker ---");
+            System.out.println("1. Add Employee");
+            System.out.println("2. Assign Task");
+            System.out.println("3. Mark Task as Completed");
+            System.out.println("4. Display Employee-wise Tasks");
+            System.out.println("5. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> addEmployee();
+                case 2 -> assignTask();
+                case 3 -> markTaskCompleted();
+                case 4 -> displayEmployeeTasks();
+                case 5 -> System.out.println("Exiting...");
+                default -> System.out.println("Invalid choice!");
+            }
+        } while (choice != 5);
+    }
+
+    static void addEmployee() {
+        System.out.print("Enter Employee ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter Employee Name: ");
+        String name = sc.nextLine();
+
+        employeeMap.put(id, new Employee(id, name));
+        System.out.println("Employee added successfully!");
+    }
+
+    static void assignTask() {
+        System.out.print("Enter Employee ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        Employee emp = employeeMap.get(id);
+        if (emp != null) {
+            System.out.print("Enter Task Name: ");
+            String taskName = sc.nextLine();
+            emp.addTask(new Task(taskName));
+            System.out.println("Task assigned successfully!");
+        } else {
+            System.out.println("Employee not found!");
+        }
+    }
+
+    static void markTaskCompleted() {
+        System.out.print("Enter Employee ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        Employee emp = employeeMap.get(id);
+        if (emp != null && !emp.tasks.isEmpty()) {
+            System.out.print("Enter Task Name to mark completed: ");
+            String taskName = sc.nextLine();
+
+            for (Task task : emp.tasks) {
+                if (task.taskName.equalsIgnoreCase(taskName)) {
+                    task.markCompleted();
+                    System.out.println("Task marked as completed!");
+                    return;
+                }
+            }
+            System.out.println("Task not found!");
+        } else {
+            System.out.println("Employee not found or no tasks assigned!");
+        }
+    }
+
+    static void displayEmployeeTasks() {
+        for (Employee emp : employeeMap.values()) {
+            emp.displayTasks();
+        }
+    }
+}
